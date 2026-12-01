@@ -53,7 +53,10 @@ func (b *Board) moveCat(cat *Position) {
 	rodent := b.findRodent()
 	anotherRodent := b.findAnotherRodent()
 
-	bestPositionRodent := b.aStarPathfinding(cat, rodent)
+	var bestPositionRodent *Position
+	if rodent != nil {
+		bestPositionRodent = b.aStarPathfinding(cat, rodent)
+	}
 	var bestPositionAnotherRodent *Position
 	if anotherRodent != nil {
 		bestPositionAnotherRodent = b.aStarPathfinding(cat, anotherRodent)

@@ -297,9 +297,29 @@ func TestFindAllCatsIncludesRestingCats(t *testing.T) {
 	}
 }
 
-func TestKnownBug_SecondCatAfterRodentIsEaten(t *testing.T) {
-	t.Skip("known bug: when one cat eats the only rodent, the next cat in the same tick runs A* towards a nil rodent and panics (cat.go:57). Must be fixed before multi-cat waves.")
-
+func TestSecondCatAfterTheRodentIsEaten(t *testing.T) {
 	b := boardFrom(t, "#####", "#CRC#", "#####")
+
 	b.moveCats()
+
+	assertBoard(t, b, "#####", "#.Cc#", "#####")
+	if len(b.rodentDeath) != 1 {
+		t.Errorf("rodentDeath = %v, want one death", deref(b.rodentDeath))
+	}
+}
+
+func TestSecondCatChasesTheOtherRodentAfterTheRodentIsEaten(t *testing.T) {
+	b := boardFrom(t, "########", "#CRC..A#", "########")
+
+	b.moveCats()
+
+	assertBoard(t, b, "########", "#.C.C.A#", "########")
+}
+
+func TestCatWithoutRodentsTakesTheFirstFreeCell(t *testing.T) {
+	b := boardFrom(t, "####", "#C.#", "#..#", "####")
+
+	b.moveCat(&Position{1, 1})
+
+	assertBoard(t, b, "####", "#.C#", "#..#", "####")
 }
