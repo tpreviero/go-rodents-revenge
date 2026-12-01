@@ -46,8 +46,9 @@ func (g *Game) moveRodent() {
 			resultingMove = resultingMove.compose(move)
 		}
 	}
-	if resultingMove.Row != 0 || resultingMove.Column != 0 {
-		g.move(g.Board.findAnotherRodent(), resultingMove)
+	anotherRodent := g.Board.findAnotherRodent()
+	if anotherRodent != nil && (resultingMove.Row != 0 || resultingMove.Column != 0) {
+		g.move(anotherRodent, resultingMove)
 	}
 }
 
