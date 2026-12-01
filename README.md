@@ -11,6 +11,18 @@ Obviously <u>**I do not own the rights to the original game**</u>, but I wanted 
 1. Make sure you have Go installed on your machine. You can download it from [here](https://golang.org/dl/).
 2. Run `go build && ./go-rodents-revenge`
 
+## Play in the browser
+A playable WebAssembly build is auto-deployed to GitHub Pages on every push to `main` —
+see [tpreviero.github.io/go-rodents-revenge](https://tpreviero.github.io/go-rodents-revenge/).
+
+The web build swaps raylib-go for [Raylib-Go-Wasm](https://github.com/BrownNPC/Raylib-Go-Wasm), which needs Go 1.26 (the `go` command fetches it automatically).
+To build and serve it locally:
+
+```bash
+./web/build.sh
+python3 -m http.server --directory dist/web 8000
+```
+
 ## Controls
 - _Arrow keys_: Move the rodent (8 directions)
 - `P`: Pause the game

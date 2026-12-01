@@ -10,7 +10,7 @@ func main() {
 	ui := NewUI()
 	defer ui.Close()
 
-	for !rl.WindowShouldClose() {
+	runMainLoop(func() {
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.RayWhite)
 
@@ -22,7 +22,7 @@ func main() {
 		ui.Draw(game)
 
 		rl.EndDrawing()
-	}
+	})
 }
 
 func helpRequested(in Input) bool {
