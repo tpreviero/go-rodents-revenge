@@ -1,6 +1,10 @@
 package main
 
-import rl "github.com/gen2brain/raylib-go/raylib"
+import (
+	"slices"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
 
 var keyToMove = map[int32]*Move{
 	rl.KeyUp:    {-1, 0},
@@ -53,21 +57,17 @@ func (g *Game) moveRodent() {
 }
 
 func (b *Board) findRodent() *Position {
-	for x, row := range b.Objects {
-		for y, obj := range row {
-			if obj == Rodent || obj == RodentSinkHole {
-				return &Position{Row: x, Column: y}
-			}
-		}
-	}
-
-	return nil
+	return b.findFirst(Rodent, RodentSinkHole)
 }
 
 func (b *Board) findAnotherRodent() *Position {
+	return b.findFirst(AnotherRodent, AnotherRodentSinkHole)
+}
+
+func (b *Board) findFirst(objs ...Object) *Position {
 	for x, row := range b.Objects {
 		for y, obj := range row {
-			if obj == AnotherRodent || obj == AnotherRodentSinkHole {
+			if slices.Contains(objs, obj) {
 				return &Position{Row: x, Column: y}
 			}
 		}
@@ -76,27 +76,14 @@ func (b *Board) findAnotherRodent() *Position {
 	return nil
 }
 
-func (g *Game) respawnRodent() {
+func (g *Game) respawn(rodent Object) {
 	for attempt := 0; ; attempt++ {
 		x := g.platform.Random.Between(1, 22)
 		y := g.platform.Random.Between(1, 22)
 		position := &Position{x, y}
 
 		if g.Board.at(position) == Empty && (attempt >= 1000 || g.Board.farFromCats(position)) {
-			g.Board.set(position, Rodent)
-			break
-		}
-	}
-}
-
-func (g *Game) respawnAnotherRodent() {
-	for attempt := 0; ; attempt++ {
-		x := g.platform.Random.Between(1, 22)
-		y := g.platform.Random.Between(1, 22)
-		position := &Position{x, y}
-
-		if g.Board.at(position) == Empty && (attempt >= 1000 || g.Board.farFromCats(position)) {
-			g.Board.set(position, AnotherRodent)
+			g.Board.set(position, rodent)
 			break
 		}
 	}

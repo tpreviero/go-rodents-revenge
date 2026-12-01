@@ -14,7 +14,7 @@ func main() {
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.RayWhite)
 
-		if rl.IsKeyDown(rl.KeyRightShift) && rl.IsKeyPressed(rl.KeySlash) {
+		if helpRequested(game.platform.Input) {
 			ui.showHelp = !ui.showHelp
 		}
 
@@ -23,6 +23,15 @@ func main() {
 
 		rl.EndDrawing()
 	}
+}
+
+func helpRequested(in Input) bool {
+	for c := in.CharPressed(); c != 0; c = in.CharPressed() {
+		if c == '?' {
+			return true
+		}
+	}
+	return false
 }
 
 func (g *Game) Update() {
@@ -88,7 +97,7 @@ func (g *Game) Update() {
 		}
 
 		g.RemainingLives--
-		g.respawnRodent()
+		g.respawn(Rodent)
 	}
 
 	anotherRodent := g.Board.findAnotherRodent()
@@ -100,7 +109,7 @@ func (g *Game) Update() {
 		}
 
 		g.RemainingLives--
-		g.respawnAnotherRodent()
+		g.respawn(AnotherRodent)
 	}
 
 	if len(g.Board.findAllCats()) == 0 && g.Board.RemainingWaves == 0 {
@@ -119,6 +128,7 @@ func (g *Game) move(position *Position, move *Move) bool {
 
 	if (b.at(position) == Rodent || b.at(position) == AnotherRodent) && b.at(next) == Cat {
 		b.set(position, Empty)
+		b.rodentDeath = append(b.rodentDeath, position)
 		return true
 	}
 

@@ -92,17 +92,13 @@ func (b *Board) moveCat(cat *Position) {
 	}
 
 	possibleMoves := b.getPossibleMoves(cat)
+	target := rodent
+	if target == nil || anotherRodent != nil && b.distance(cat, anotherRodent) < b.distance(cat, rodent) {
+		target = anotherRodent
+	}
 	var bestLegalPosition *Position
-	if rodent != nil && anotherRodent != nil {
-		if b.distance(cat, rodent) <= b.distance(cat, anotherRodent) {
-			bestLegalPosition = b.minimizeDistance(cat, rodent, possibleMoves)
-		} else {
-			bestLegalPosition = b.minimizeDistance(cat, anotherRodent, possibleMoves)
-		}
-	} else if rodent != nil {
-		bestLegalPosition = b.minimizeDistance(cat, rodent, possibleMoves)
-	} else if anotherRodent != nil {
-		bestLegalPosition = b.minimizeDistance(cat, anotherRodent, possibleMoves)
+	if target != nil {
+		bestLegalPosition = b.minimizeDistance(cat, target, possibleMoves)
 	}
 
 	if bestLegalPosition != nil {
@@ -210,13 +206,10 @@ func (b *Board) minimizeDistance(cat, rodent *Position, possibleMoves []*Move) *
 	minDistance := math.MaxFloat64
 
 	for _, move := range possibleMoves {
-		distance := b.distance(cat.after(move), rodent)
-		if distance < minDistance {
+		candidate := cat.after(move)
+		if distance := b.distance(candidate, rodent); distance < minDistance {
 			minDistance = distance
-			candidate := cat.after(move)
-			if b.isWalkable(candidate) {
-				nextPosition = candidate
-			}
+			nextPosition = candidate
 		}
 	}
 	return nextPosition

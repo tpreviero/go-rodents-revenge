@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"testing"
 	"time"
 )
@@ -14,6 +15,7 @@ func TestMove(t *testing.T) {
 		want       []string
 		wantResult bool
 		wantPoints int
+		wantDeaths []Position
 	}{
 		{
 			name:  "rodent steps into empty cell",
@@ -63,7 +65,7 @@ func TestMove(t *testing.T) {
 		{
 			name:  "rodent walking into a cat dies",
 			board: []string{"#####", "#RC.#", "#####"}, from: Position{1, 1}, move: right,
-			want: []string{"#####", "#.C.#", "#####"}, wantResult: true,
+			want: []string{"#####", "#.C.#", "#####"}, wantResult: true, wantDeaths: []Position{{1, 1}},
 		},
 		{
 			name:  "obstacle cannot be pushed into a trap",
@@ -103,7 +105,7 @@ func TestMove(t *testing.T) {
 		{
 			name:  "pushed obstacle squashes the other rodent into a cat",
 			board: []string{"#######", "#ROAC.#", "#######"}, from: Position{1, 1}, move: right,
-			want: []string{"#######", "#.ROC.#", "#######"}, wantResult: true,
+			want: []string{"#######", "#.ROC.#", "#######"}, wantResult: true, wantDeaths: []Position{{1, 3}},
 		},
 		{
 			name:  "other rodent eats cheese",
@@ -135,6 +137,9 @@ func TestMove(t *testing.T) {
 			}
 			if g.Points != tc.wantPoints {
 				t.Errorf("points = %d, want %d", g.Points, tc.wantPoints)
+			}
+			if got := deref(g.Board.rodentDeath); !slices.Equal(got, tc.wantDeaths) {
+				t.Errorf("rodentDeath = %v, want %v", got, tc.wantDeaths)
 			}
 		})
 	}

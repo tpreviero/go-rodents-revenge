@@ -7,7 +7,6 @@ type Config struct {
 	TextureSquareSize  int
 	StatusBarHeight    int
 	CatUpdateIntervals map[GameSpeed]time.Duration
-	DrawGrid           bool
 	CheesePoints       int
 	SinkHoleDuration   time.Duration
 }
@@ -23,7 +22,6 @@ var config = &Config{
 		Fast:    500 * time.Millisecond,
 		Blazing: 250 * time.Millisecond,
 	},
-	DrawGrid:         false,
 	CheesePoints:     100,
 	SinkHoleDuration: 10 * time.Second,
 }
