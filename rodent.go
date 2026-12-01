@@ -31,7 +31,7 @@ var keyToMoveAnother = map[int32]*Move{
 func (g *Game) moveRodent() {
 	resultingMove := &Move{0, 0}
 	for key, move := range keyToMove {
-		if rl.IsKeyPressed(key) {
+		if g.platform.Input.IsKeyPressed(key) {
 			resultingMove = resultingMove.compose(move)
 		}
 	}
@@ -42,7 +42,7 @@ func (g *Game) moveRodent() {
 
 	resultingMove = &Move{0, 0}
 	for key, move := range keyToMoveAnother {
-		if rl.IsKeyPressed(key) {
+		if g.platform.Input.IsKeyPressed(key) {
 			resultingMove = resultingMove.compose(move)
 		}
 	}
@@ -77,9 +77,9 @@ func (b *Board) findAnotherRodent() *Position {
 
 func (g *Game) respawnRodent() {
 	for {
-		x := rl.GetRandomValue(1, 22)
-		y := rl.GetRandomValue(1, 22)
-		position := &Position{int(x), int(y)}
+		x := g.platform.Random.Between(1, 22)
+		y := g.platform.Random.Between(1, 22)
+		position := &Position{x, y}
 
 		if g.Board.at(position) == Empty {
 			g.Board.set(position, Rodent)
@@ -90,9 +90,9 @@ func (g *Game) respawnRodent() {
 
 func (g *Game) respawnAnotherRodent() {
 	for {
-		x := rl.GetRandomValue(1, 22)
-		y := rl.GetRandomValue(1, 22)
-		position := &Position{int(x), int(y)}
+		x := g.platform.Random.Between(1, 22)
+		y := g.platform.Random.Between(1, 22)
+		position := &Position{x, y}
 
 		if g.Board.at(position) == Empty {
 			g.Board.set(position, AnotherRodent)

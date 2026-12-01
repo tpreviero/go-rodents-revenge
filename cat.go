@@ -1,7 +1,6 @@
 package main
 
 import (
-	rl "github.com/gen2brain/raylib-go/raylib"
 	"math"
 )
 
@@ -16,11 +15,11 @@ var catsPossibleMoves = []*Move{
 	{1, 1},
 }
 
-func (b *Board) updateCats() {
+func (b *Board) updateCats(random Random) {
 	cats := b.findAllCats()
 	if len(cats) == 0 && b.RemainingWaves > 0 {
 		b.RemainingWaves--
-		b.respawnCats()
+		b.respawnCats(random)
 	}
 
 	b.transformTrappedCatsToCheese()
@@ -231,11 +230,11 @@ func (b *Board) findAllCats() []*Position {
 	return catPositions
 }
 
-func (b *Board) respawnCats() {
+func (b *Board) respawnCats(random Random) {
 	for {
-		x := rl.GetRandomValue(1, 22)
-		y := rl.GetRandomValue(1, 22)
-		position := &Position{int(x), int(y)}
+		x := random.Between(1, 22)
+		y := random.Between(1, 22)
+		position := &Position{x, y}
 
 		rodent := b.findRodent()
 		anotherRodent := b.findAnotherRodent()

@@ -10,8 +10,8 @@ import (
 const boardSize = 23
 
 func TestNewBoardSinglePlayer(t *testing.T) {
-	before := time.Now()
-	b := NewBoard(SinglePlayer, func(*Position) Object { return Cheese })
+	now := time.Date(2026, 2, 3, 4, 5, 6, 0, time.UTC)
+	b := NewBoard(SinglePlayer, func(*Position, Random) Object { return Cheese }, newSeededRandom(1), now)
 
 	assertFrame(t, b)
 	for i := 1; i < boardSize-1; i++ {
@@ -28,7 +28,7 @@ func TestNewBoardSinglePlayer(t *testing.T) {
 	if b.RemainingWaves != 4 {
 		t.Errorf("RemainingWaves = %d, want 4", b.RemainingWaves)
 	}
-	if b.LastCatUpdate.Before(before) {
+	if !b.LastCatUpdate.Equal(now) {
 		t.Errorf("LastCatUpdate = %v, want the creation time", b.LastCatUpdate)
 	}
 	if len(b.rodentDeath) != 0 {
@@ -37,7 +37,7 @@ func TestNewBoardSinglePlayer(t *testing.T) {
 }
 
 func TestNewBoardCooperative(t *testing.T) {
-	b := NewBoard(Cooperative, emptyLevel)
+	b := newTestBoard(Cooperative, emptyLevel, 1)
 
 	assertFrame(t, b)
 	if got := find(b, Rodent); len(got) != 1 || got[0] != (Position{11, 10}) {
@@ -62,8 +62,8 @@ func TestLevelsAreNumberedContiguouslyFromZero(t *testing.T) {
 func TestEveryLevelProducesAValidBoard(t *testing.T) {
 	for level := range len(levelsToCustomization) {
 		for _, mode := range []GameType{SinglePlayer, Cooperative} {
-			for range 200 {
-				b := NewBoard(mode, levelsToCustomization[level])
+			for seed := range uint64(200) {
+				b := newTestBoard(mode, levelsToCustomization[level], seed)
 
 				assertFrame(t, b)
 				wantRodents, wantOthers := 1, 0
@@ -88,7 +88,7 @@ func TestEveryLevelProducesAValidBoard(t *testing.T) {
 }
 
 func TestLevelOneIsASquareOfObstacles(t *testing.T) {
-	b := NewBoard(SinglePlayer, levelsToCustomization[0])
+	b := newTestBoard(SinglePlayer, levelsToCustomization[0], 1)
 
 	for i := 1; i < boardSize-1; i++ {
 		for j := 1; j < boardSize-1; j++ {
@@ -107,8 +107,8 @@ func TestLevelOneIsASquareOfObstacles(t *testing.T) {
 }
 
 func TestLevelFourIsACheckerboardWithSinkHoles(t *testing.T) {
-	for range 50 {
-		b := NewBoard(SinglePlayer, levelsToCustomization[3])
+	for seed := range uint64(50) {
+		b := newTestBoard(SinglePlayer, levelsToCustomization[3], seed)
 		for i := 1; i < boardSize-1; i++ {
 			for j := 1; j < boardSize-1; j++ {
 				got := b.Objects[i][j]
@@ -130,8 +130,8 @@ func TestLevelFourIsACheckerboardWithSinkHoles(t *testing.T) {
 
 func TestOnlyTheLastLevelHasTraps(t *testing.T) {
 	for level := range len(levelsToCustomization) - 1 {
-		for range 100 {
-			if n := len(find(NewBoard(SinglePlayer, levelsToCustomization[level]), Trap)); n != 0 {
+		for seed := range uint64(100) {
+			if n := len(find(newTestBoard(SinglePlayer, levelsToCustomization[level], seed), Trap)); n != 0 {
 				t.Fatalf("level %d has %d traps", level, n)
 			}
 		}
@@ -140,7 +140,7 @@ func TestOnlyTheLastLevelHasTraps(t *testing.T) {
 
 func TestNewGame(t *testing.T) {
 	for _, mode := range []GameType{SinglePlayer, Cooperative} {
-		g := NewGame(mode)
+		g := NewGame(mode, fakePlatform(1))
 
 		if g.GameState != Playing || g.GameType != mode || g.Points != 0 ||
 			g.RemainingLives != 2 || g.CurrentLevel != 0 || g.GameSpeed != Slow {
@@ -153,7 +153,7 @@ func TestNewGame(t *testing.T) {
 }
 
 func TestNextLevelLoadsAFreshBoardAndKeepsProgress(t *testing.T) {
-	g := NewGame(Cooperative)
+	g := NewGame(Cooperative, fakePlatform(1))
 	g.Points, g.RemainingLives, g.GameSpeed = 300, 1, Fast
 	old := g.Board
 
@@ -174,7 +174,7 @@ func TestNextLevelLoadsAFreshBoardAndKeepsProgress(t *testing.T) {
 }
 
 func TestNextLevelAfterTheLastLevelIsAWin(t *testing.T) {
-	g := NewGame(SinglePlayer)
+	g := NewGame(SinglePlayer, fakePlatform(1))
 	g.CurrentLevel = len(levelsToCustomization) - 1
 	old := g.Board
 
@@ -189,7 +189,7 @@ func TestNextLevelAfterTheLastLevelIsAWin(t *testing.T) {
 }
 
 func TestPreviousLevel(t *testing.T) {
-	g := NewGame(SinglePlayer)
+	g := NewGame(SinglePlayer, fakePlatform(1))
 	g.CurrentLevel = 3
 	g.GameState = Pause
 	old := g.Board
@@ -202,7 +202,7 @@ func TestPreviousLevel(t *testing.T) {
 }
 
 func TestPreviousLevelOnTheFirstLevelDoesNothing(t *testing.T) {
-	g := NewGame(SinglePlayer)
+	g := NewGame(SinglePlayer, fakePlatform(1))
 	old := g.Board
 
 	g.PreviousLevel()
@@ -213,7 +213,7 @@ func TestPreviousLevelOnTheFirstLevelDoesNothing(t *testing.T) {
 }
 
 func TestPreviousLevelAfterWinReturnsToTheLastLevel(t *testing.T) {
-	g := NewGame(SinglePlayer)
+	g := NewGame(SinglePlayer, fakePlatform(1))
 	g.CurrentLevel = len(levelsToCustomization) - 1
 	g.NextLevel()
 
@@ -227,7 +227,7 @@ func TestPreviousLevelAfterWinReturnsToTheLastLevel(t *testing.T) {
 func TestKnownBug_PreviousLevelAfterSkippingPastTheEnd(t *testing.T) {
 	t.Skip("known bug: skipping two levels past the last one and then going back loads a missing level and panics (game.go:119)")
 
-	g := NewGame(SinglePlayer)
+	g := NewGame(SinglePlayer, fakePlatform(1))
 	g.CurrentLevel = len(levelsToCustomization) - 1
 	g.NextLevel()
 	g.NextLevel()

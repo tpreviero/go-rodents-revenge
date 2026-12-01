@@ -47,8 +47,8 @@ func TestCatCatchesRodentInSinkHole(t *testing.T) {
 }
 
 func TestCatStepsOneCellCloserOnOpenBoard(t *testing.T) {
-	for range 50 {
-		b := NewBoard(SinglePlayer, emptyLevel)
+	for seed := range uint64(50) {
+		b := newTestBoard(SinglePlayer, emptyLevel, seed)
 		start := Position{2, 3}
 		b.set(&start, Cat)
 		rodent := Position{11, 11}
@@ -211,12 +211,12 @@ func TestTrappedCatTurnsIntoCheeseOnTheFollowingTick(t *testing.T) {
 	)
 	b.RemainingWaves = 1
 
-	b.updateCats()
+	b.updateCats(newSeededRandom(1))
 	if got := b.at(&Position{2, 2}); got != CatResting {
 		t.Fatalf("after first tick cat = %c, want resting", objectToGlyph[got])
 	}
 
-	b.updateCats()
+	b.updateCats(newSeededRandom(1))
 	if got := b.at(&Position{2, 2}); got != Cheese {
 		t.Fatalf("after second tick cell = %c, want cheese", objectToGlyph[got])
 	}
@@ -226,11 +226,11 @@ func TestTrappedCatTurnsIntoCheeseOnTheFollowingTick(t *testing.T) {
 }
 
 func TestNewWaveSpawnsOneCatAwayFromTheRodent(t *testing.T) {
-	for range 100 {
-		b := NewBoard(SinglePlayer, emptyLevel)
+	for seed := range uint64(100) {
+		b := newTestBoard(SinglePlayer, emptyLevel, seed)
 		b.RemainingWaves = 2
 
-		b.respawnCats()
+		b.respawnCats(newSeededRandom(seed))
 
 		cats := find(b, Cat)
 		if len(cats) != 1 {
@@ -243,10 +243,10 @@ func TestNewWaveSpawnsOneCatAwayFromTheRodent(t *testing.T) {
 }
 
 func TestNewWaveSpawnsAwayFromBothRodents(t *testing.T) {
-	for range 100 {
-		b := NewBoard(Cooperative, emptyLevel)
+	for seed := range uint64(100) {
+		b := newTestBoard(Cooperative, emptyLevel, seed)
 
-		b.respawnCats()
+		b.respawnCats(newSeededRandom(seed))
 
 		cat := find(b, Cat)[0]
 		if d := b.distance(&cat, b.findRodent()); d <= 5 {
@@ -259,10 +259,10 @@ func TestNewWaveSpawnsAwayFromBothRodents(t *testing.T) {
 }
 
 func TestUpdateCatsStartsTheNextWaveWhenNoCatsAreLeft(t *testing.T) {
-	b := NewBoard(SinglePlayer, emptyLevel)
+	b := newTestBoard(SinglePlayer, emptyLevel, 1)
 	b.RemainingWaves = 4
 
-	b.updateCats()
+	b.updateCats(newSeededRandom(1))
 
 	if b.RemainingWaves != 3 {
 		t.Errorf("RemainingWaves = %d, want 3", b.RemainingWaves)
@@ -273,11 +273,11 @@ func TestUpdateCatsStartsTheNextWaveWhenNoCatsAreLeft(t *testing.T) {
 }
 
 func TestUpdateCatsDoesNothingWhenAllWavesAreDone(t *testing.T) {
-	b := NewBoard(SinglePlayer, emptyLevel)
+	b := newTestBoard(SinglePlayer, emptyLevel, 1)
 	b.RemainingWaves = 0
 	before := render(b)
 
-	b.updateCats()
+	b.updateCats(newSeededRandom(1))
 
 	if n := len(b.findAllCats()); n != 0 {
 		t.Errorf("found %d cats, want 0", n)

@@ -2,11 +2,10 @@ package main
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
-	"time"
 )
 
 func main() {
-	game := NewGame(SinglePlayer)
+	game := NewGame(SinglePlayer, RaylibPlatform())
 
 	ui := NewUI()
 	defer ui.Close()
@@ -27,35 +26,35 @@ func main() {
 }
 
 func (g *Game) Update() {
-	if rl.IsKeyPressed(rl.KeyP) {
+	if g.platform.Input.IsKeyPressed(rl.KeyP) {
 		if g.GameState == Pause {
 			g.GameState = Playing
 		} else {
 			g.GameState = Pause
 		}
 	}
-	if rl.IsKeyDown(rl.KeyRightShift) && rl.IsKeyPressed(rl.KeyRight) {
+	if g.platform.Input.IsKeyDown(rl.KeyRightShift) && g.platform.Input.IsKeyPressed(rl.KeyRight) {
 		g.NextLevel()
 		return
 	}
-	if rl.IsKeyDown(rl.KeyRightShift) && rl.IsKeyPressed(rl.KeyLeft) {
+	if g.platform.Input.IsKeyDown(rl.KeyRightShift) && g.platform.Input.IsKeyPressed(rl.KeyLeft) {
 		g.PreviousLevel()
 		return
 	}
-	if rl.IsKeyDown(rl.KeyRightShift) && rl.IsKeyPressed(rl.KeyUp) {
+	if g.platform.Input.IsKeyDown(rl.KeyRightShift) && g.platform.Input.IsKeyPressed(rl.KeyUp) {
 		if g.GameSpeed < Blazing {
 			g.GameSpeed++
 		}
 		return
 	}
-	if rl.IsKeyDown(rl.KeyRightShift) && rl.IsKeyPressed(rl.KeyDown) {
+	if g.platform.Input.IsKeyDown(rl.KeyRightShift) && g.platform.Input.IsKeyPressed(rl.KeyDown) {
 		if g.GameSpeed > Snail {
 			g.GameSpeed--
 		}
 		return
 	}
 
-	if rl.IsKeyDown(rl.KeyRightShift) && rl.IsKeyPressed(rl.KeyM) {
+	if g.platform.Input.IsKeyDown(rl.KeyRightShift) && g.platform.Input.IsKeyPressed(rl.KeyM) {
 		if g.GameType == SinglePlayer {
 			g.RemainingLives++
 			g.GameType = Cooperative
@@ -67,9 +66,9 @@ func (g *Game) Update() {
 	}
 
 	if g.GameState == Playing {
-		currentTime := time.Now()
+		currentTime := g.platform.Clock.Now()
 		if currentTime.Sub(g.Board.LastCatUpdate) >= g.catUpdateInterval() {
-			g.Board.updateCats()
+			g.Board.updateCats(g.platform.Random)
 			g.Board.LastCatUpdate = currentTime
 		}
 	}
@@ -141,26 +140,26 @@ func (g *Game) move(position *Position, move *Move) bool {
 	if b.at(position) == Rodent && b.at(next) == SinkHole {
 		b.set(position, Empty)
 		b.set(next, RodentSinkHole)
-		b.RodentInSinkHoleSince = time.Now()
+		b.RodentInSinkHoleSince = g.platform.Clock.Now()
 		return false
 	}
 
 	if b.at(position) == AnotherRodent && b.at(next) == SinkHole {
 		b.set(position, Empty)
 		b.set(next, AnotherRodentSinkHole)
-		b.AnotherRodentInSinkHoleSince = time.Now()
+		b.AnotherRodentInSinkHoleSince = g.platform.Clock.Now()
 		return false
 	}
 
 	if b.at(position) == RodentSinkHole {
-		if time.Now().Sub(b.RodentInSinkHoleSince) >= config.SinkHoleDuration {
+		if g.platform.Clock.Now().Sub(b.RodentInSinkHoleSince) >= config.SinkHoleDuration {
 			b.set(position, Rodent)
 		}
 		return false
 	}
 
 	if b.at(position) == AnotherRodentSinkHole {
-		if time.Now().Sub(b.AnotherRodentInSinkHoleSince) >= config.SinkHoleDuration {
+		if g.platform.Clock.Now().Sub(b.AnotherRodentInSinkHoleSince) >= config.SinkHoleDuration {
 			b.set(position, AnotherRodent)
 		}
 		return false

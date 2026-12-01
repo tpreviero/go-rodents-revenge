@@ -177,7 +177,7 @@ func TestMoveIntoSinkHole(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			g := gameWith(boardFrom(t, tc.board...))
-			before := time.Now()
+			now := clockOf(g).Now()
 
 			got := g.move(&Position{1, 1}, right)
 
@@ -185,7 +185,7 @@ func TestMoveIntoSinkHole(t *testing.T) {
 			if got {
 				t.Error("move returned true, want false")
 			}
-			if s := tc.since(g.Board); s.Before(before) || s.After(time.Now()) {
+			if s := tc.since(g.Board); !s.Equal(now) {
 				t.Errorf("sinkhole timer = %v, want the time of the move", s)
 			}
 		})
@@ -203,9 +203,10 @@ func TestRodentStuckInSinkHole(t *testing.T) {
 		{"other rodent", "a", "A", func(b *Board, t time.Time) { b.AnotherRodentInSinkHoleSince = t }},
 	}
 	for _, tc := range tests {
-		t.Run(tc.name+" cannot move before the duration elapses", func(t *testing.T) {
+		t.Run(tc.name+" cannot move just before the duration elapses", func(t *testing.T) {
 			g := gameWith(boardFrom(t, "#####", "#"+tc.glyph+"..#", "#####"))
-			tc.setSince(g.Board, time.Now())
+			tc.setSince(g.Board, clockOf(g).Now())
+			clockOf(g).Advance(config.SinkHoleDuration - time.Nanosecond)
 
 			if g.move(&Position{1, 1}, right) {
 				t.Error("move returned true, want false")
@@ -213,9 +214,10 @@ func TestRodentStuckInSinkHole(t *testing.T) {
 			assertBoard(t, g.Board, "#####", "#"+tc.glyph+"..#", "#####")
 		})
 
-		t.Run(tc.name+" is freed in place after the duration elapses", func(t *testing.T) {
+		t.Run(tc.name+" is freed in place once the duration elapses", func(t *testing.T) {
 			g := gameWith(boardFrom(t, "#####", "#"+tc.glyph+"..#", "#####"))
-			tc.setSince(g.Board, time.Now().Add(-config.SinkHoleDuration))
+			tc.setSince(g.Board, clockOf(g).Now())
+			clockOf(g).Advance(config.SinkHoleDuration)
 
 			if g.move(&Position{1, 1}, right) {
 				t.Error("move returned true, want false")
