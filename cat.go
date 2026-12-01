@@ -78,11 +78,15 @@ func (b *Board) moveCat(cat *Position) {
 
 	if bestPositionRodent != nil && bestPositionAnotherRodent != nil {
 		// both rodents are reachable
+		next := bestPositionAnotherRodent
 		if b.distance(bestPositionRodent, rodent) <= b.distance(bestPositionAnotherRodent, anotherRodent) {
-			b.set(bestPositionRodent, Cat)
-		} else {
-			b.set(bestPositionAnotherRodent, Cat)
+			next = bestPositionRodent
 		}
+		switch b.at(next) {
+		case Rodent, RodentSinkHole, AnotherRodent, AnotherRodentSinkHole:
+			b.rodentDeath = append(b.rodentDeath, next)
+		}
+		b.set(next, Cat)
 		b.set(cat, Empty)
 		return
 	}

@@ -168,6 +168,29 @@ func TestCatChasesTheNearerRodentInCooperative(t *testing.T) {
 	)
 }
 
+func TestCatCatchesARodentWhenBothRodentsAreReachable(t *testing.T) {
+	tests := []struct {
+		name        string
+		board, want string
+		eaten       Position
+	}{
+		{"the rodent", "#RC..A#", "#C...A#", Position{1, 1}},
+		{"the other rodent", "#R..CA#", "#R...C#", Position{1, 5}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := boardFrom(t, "#######", tt.board, "#######")
+
+			b.moveCat(&find(b, Cat)[0])
+
+			assertBoard(t, b, "#######", tt.want, "#######")
+			if got := deref(b.rodentDeath); len(got) != 1 || got[0] != tt.eaten {
+				t.Errorf("rodentDeath = %v, want one death at %v", got, tt.eaten)
+			}
+		})
+	}
+}
+
 func TestCatChasesTheOnlyReachableRodentInCooperative(t *testing.T) {
 	b := boardFrom(t,
 		"#########",
