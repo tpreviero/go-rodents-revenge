@@ -86,7 +86,7 @@ func (o Object) textureData() []byte {
 
 func (ui *UI) LoadTexture(data []byte) rl.Texture2D {
 	image := rl.LoadImageFromMemory(".png", data, int32(len(data)))
-	defer rl.UnloadImage(image)
+	defer unloadImage(image)
 	return rl.LoadTextureFromImage(image)
 }
 
