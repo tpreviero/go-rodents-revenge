@@ -119,6 +119,7 @@ func (g *Game) move(position *Position, move *Move) bool {
 
 	if (b.at(position) == Rodent || b.at(position) == AnotherRodent) && b.at(next) == Cat {
 		b.set(position, Empty)
+		b.rodentDeath = append(b.rodentDeath, position)
 		return true
 	}
 
