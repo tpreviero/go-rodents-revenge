@@ -296,7 +296,7 @@ func TestMovementKeys(t *testing.T) {
 		{"keypad 3", SinglePlayer, Rodent, []int32{rl.KeyKp3}, Move{1, 1}},
 		{"two arrows make a diagonal", SinglePlayer, Rodent, []int32{rl.KeyUp, rl.KeyRight}, Move{-1, 1}},
 		{"opposite arrows cancel out", SinglePlayer, Rodent, []int32{rl.KeyUp, rl.KeyDown}, Move{0, 0}},
-		{"feature: same direction twice moves two cells", SinglePlayer, Rodent, []int32{rl.KeyUp, rl.KeyKp8}, Move{-2, 0}},
+		{"same direction twice moves one cell", SinglePlayer, Rodent, []int32{rl.KeyUp, rl.KeyKp8}, Move{-1, 0}},
 		{"W", Cooperative, AnotherRodent, []int32{rl.KeyW}, Move{-1, 0}},
 		{"S", Cooperative, AnotherRodent, []int32{rl.KeyS}, Move{1, 0}},
 		{"A", Cooperative, AnotherRodent, []int32{rl.KeyA}, Move{0, -1}},
@@ -370,5 +370,29 @@ func TestPauseKeyDoesNothingOnceTheGameHasEnded(t *testing.T) {
 		if g.GameState != state {
 			t.Errorf("GameState = %d after P, want %d", g.GameState, state)
 		}
+	}
+}
+
+func TestTwoKeysForTheSameDirectionMoveOneCell(t *testing.T) {
+	tests := []struct {
+		name  string
+		board []string
+		keys  []int32
+		want  []string
+	}{
+		{"next to the wall", []string{"#####", "#R..#", "#...#", "#####"}, []int32{rl.KeyUp, rl.KeyKp8}, []string{"#####", "#R..#", "#...#", "#####"}},
+		{"in front of a wall", []string{"#######", "#R#...#", "#######"}, []int32{rl.KeyRight, rl.KeyKp6}, []string{"#######", "#R#...#", "#######"}},
+		{"in the open", []string{"######", "#R...#", "######"}, []int32{rl.KeyRight, rl.KeyKp6}, []string{"######", "#.R..#", "######"}},
+		{"other rodent", []string{"######", "#...A#", "#....#", "######"}, []int32{rl.KeyA, rl.KeyQ}, []string{"######", "#...A#", "#....#", "######"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			g := gameWith(boardFrom(t, tt.board...))
+			inputOf(g).press(tt.keys...)
+
+			g.moveRodent()
+
+			assertBoard(t, g.Board, tt.want...)
+		})
 	}
 }
