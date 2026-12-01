@@ -61,7 +61,11 @@ func (g *Game) Update() {
 		} else {
 			g.GameType = SinglePlayer
 			if anotherRodent := g.Board.findAnotherRodent(); anotherRodent != nil {
-				g.Board.set(anotherRodent, Empty)
+				if g.Board.at(anotherRodent) == AnotherRodentSinkHole {
+					g.Board.set(anotherRodent, SinkHole)
+				} else {
+					g.Board.set(anotherRodent, Empty)
+				}
 			}
 		}
 	}

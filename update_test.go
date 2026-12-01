@@ -141,6 +141,19 @@ func TestSwitchingToSinglePlayer(t *testing.T) {
 	}
 }
 
+func TestSwitchingToSinglePlayerLeavesTheSinkHoleTheOtherRodentWasIn(t *testing.T) {
+	g := openGame(Cooperative)
+	g.GameType = Cooperative
+	at := find(g.Board, AnotherRodent)[0]
+	g.Board.set(&at, AnotherRodentSinkHole)
+
+	pressWithShift(g, rl.KeyM)
+
+	if got := g.Board.at(&at); got != SinkHole {
+		t.Errorf("cell = %d, want SinkHole", got)
+	}
+}
+
 func TestCatsMoveOnceTheIntervalElapses(t *testing.T) {
 	for speed, interval := range config.CatUpdateIntervals {
 		g := openGame(SinglePlayer)
