@@ -418,3 +418,42 @@ func TestTwoKeysForTheSameDirectionMoveOneCell(t *testing.T) {
 		})
 	}
 }
+
+func TestRespawnedRodentsLandAwayFromCats(t *testing.T) {
+	cat := Position{15, 15}
+	level := func(p *Position, _ Random) Object {
+		if p.Row <= 3 && p.Column <= 3 || stepsBetween(*p, cat) <= 2 {
+			return Empty
+		}
+		return Obstacle
+	}
+	tests := []struct {
+		name   string
+		mode   GameType
+		rodent Object
+	}{
+		{"rodent", SinglePlayer, Rodent},
+		{"other rodent", Cooperative, AnotherRodent},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			g := gameWith(newTestBoard(tc.mode, level, 1))
+			for _, p := range find(g.Board, Rodent, AnotherRodent) {
+				g.Board.set(&p, Obstacle)
+			}
+			g.Board.set(&cat, Cat)
+
+			for range 20 {
+				g.respawn(tc.rodent)
+				got := find(g.Board, tc.rodent)
+				if len(got) != 1 {
+					t.Fatalf("found %d after respawn, want 1", len(got))
+				}
+				if d := g.Board.distance(&got[0], &cat); d <= 5 {
+					t.Fatalf("respawned at %v, %v steps from the cat", got[0], d)
+				}
+				g.Board.set(&got[0], Empty)
+			}
+		})
+	}
+}

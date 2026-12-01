@@ -77,14 +77,23 @@ func (b *Board) findFirst(objs ...Object) *Position {
 }
 
 func (g *Game) respawn(rodent Object) {
-	for {
+	for attempt := 0; ; attempt++ {
 		x := g.platform.Random.Between(1, 22)
 		y := g.platform.Random.Between(1, 22)
 		position := &Position{x, y}
 
-		if g.Board.at(position) == Empty {
+		if g.Board.at(position) == Empty && (attempt >= 1000 || g.Board.farFromCats(position)) {
 			g.Board.set(position, rodent)
 			break
 		}
 	}
+}
+
+func (b *Board) farFromCats(position *Position) bool {
+	for _, cat := range b.findAllCats() {
+		if b.distance(position, cat) <= 5 {
+			return false
+		}
+	}
+	return true
 }
