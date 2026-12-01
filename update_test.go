@@ -308,11 +308,17 @@ func TestRaylibRandomStaysWithinBounds(t *testing.T) {
 	}
 }
 
-func TestKnownBug_SecondRodentKeysInSinglePlayer(t *testing.T) {
-	t.Skip("known bug: pressing a second-rodent key (W A S D Q E Z C) in single player moves a nil rodent and panics (rodent.go:50)")
+func TestSecondRodentKeysDoNothingInSinglePlayer(t *testing.T) {
+	for _, key := range []int32{rl.KeyW, rl.KeyA, rl.KeyS, rl.KeyD, rl.KeyQ, rl.KeyE, rl.KeyZ, rl.KeyC} {
+		g := openGame(SinglePlayer)
+		before := render(g.Board)
 
-	g := openGame(SinglePlayer)
-	press(g, rl.KeyQ)
+		press(g, key)
+
+		if render(g.Board) != before {
+			t.Errorf("key %d changed the board in single player", key)
+		}
+	}
 }
 
 func TestKnownBug_SwitchingToSinglePlayerAfterTheOtherRodentDied(t *testing.T) {
