@@ -315,13 +315,22 @@ func TestKnownBug_SecondRodentKeysInSinglePlayer(t *testing.T) {
 	press(g, rl.KeyQ)
 }
 
-func TestKnownBug_SwitchingToSinglePlayerAfterTheOtherRodentDied(t *testing.T) {
-	t.Skip("known bug: Right Shift + M in cooperative after the other rodent was eaten clears a nil position and panics (main.go:65)")
-
+func TestSwitchingToSinglePlayerAfterTheOtherRodentDied(t *testing.T) {
 	g := openGame(Cooperative)
 	g.GameType = Cooperative
 	g.Board.set(&find(g.Board, AnotherRodent)[0], Empty)
+
 	pressWithShift(g, rl.KeyM)
+
+	if g.GameType != SinglePlayer {
+		t.Errorf("GameType = %d, want SinglePlayer", g.GameType)
+	}
+	if n := len(find(g.Board, AnotherRodent)); n != 0 {
+		t.Errorf("found %d other rodents, want 0", n)
+	}
+	if g.RemainingLives != 2 {
+		t.Errorf("RemainingLives = %d, want 2", g.RemainingLives)
+	}
 }
 
 func TestKnownBug_PauseKeyAfterTheGameHasEnded(t *testing.T) {

@@ -60,8 +60,9 @@ func (g *Game) Update() {
 			g.GameType = Cooperative
 		} else {
 			g.GameType = SinglePlayer
-			anotherRodent := g.Board.findAnotherRodent()
-			g.Board.set(anotherRodent, Empty)
+			if anotherRodent := g.Board.findAnotherRodent(); anotherRodent != nil {
+				g.Board.set(anotherRodent, Empty)
+			}
 		}
 	}
 
