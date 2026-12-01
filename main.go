@@ -97,7 +97,7 @@ func (g *Game) Update() {
 		}
 
 		g.RemainingLives--
-		g.respawnRodent()
+		g.respawn(Rodent)
 	}
 
 	anotherRodent := g.Board.findAnotherRodent()
@@ -109,7 +109,7 @@ func (g *Game) Update() {
 		}
 
 		g.RemainingLives--
-		g.respawnAnotherRodent()
+		g.respawn(AnotherRodent)
 	}
 
 	if len(g.Board.findAllCats()) == 0 && g.Board.RemainingWaves == 0 {
@@ -128,6 +128,7 @@ func (g *Game) move(position *Position, move *Move) bool {
 
 	if (b.at(position) == Rodent || b.at(position) == AnotherRodent) && b.at(next) == Cat {
 		b.set(position, Empty)
+		b.rodentDeath = append(b.rodentDeath, position)
 		return true
 	}
 

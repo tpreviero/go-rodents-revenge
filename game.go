@@ -34,10 +34,9 @@ type Move struct {
 
 func (p *Move) compose(other *Move) *Move {
 	return &Move{
-		Row:    p.Row + other.Row,
-		Column: p.Column + other.Column,
+		Row:    max(-1, min(1, p.Row+other.Row)),
+		Column: max(-1, min(1, p.Column+other.Column)),
 	}
-
 }
 
 func (p *Position) after(move *Move) *Position {

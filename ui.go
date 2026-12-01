@@ -141,9 +141,6 @@ func (ui *UI) Draw(g *Game) {
 			}
 		}
 	}
-	if config.DrawGrid {
-		drawGrid()
-	}
 
 	if g.GameState == GameOver {
 		ui.displayText("Game Over", config.SquareSize)
@@ -161,7 +158,7 @@ func (ui *UI) Draw(g *Game) {
 		ui.displayText("Arrow keys: Move the rodent (8 directions)\n"+
 			"P: Pause the game\n"+
 			"Right Shift + UP: Increase difficulty (speeds up the cats)\n"+
-			"Right Shift + DOWN: Decrease difficulty (speeds up the cats)\n"+
+			"Right Shift + DOWN: Decrease difficulty (slows down the cats)\n"+
 			"Right Shift + RIGHT: Skip to the next level\n"+
 			"Right Shift + LEFT: Go back to the previous level\n"+
 			"Right Shift + M: Switch to between single player and cooperative game\n"+
@@ -193,24 +190,6 @@ func (ui *UI) displayText(text string, fontSize int) {
 
 	rl.DrawRectangle(x, y, boxWidth, boxHeight, rl.White)
 	rl.DrawText(text, x+10, y+5, int32(fontSize), rl.Black)
-}
-
-func drawGrid() {
-	for i := range 23 * config.SquareSize {
-		rl.DrawLineV(
-			rl.NewVector2(float32(config.SquareSize*i), 0),
-			rl.NewVector2(float32(config.SquareSize*i), float32(23*config.SquareSize)),
-			rl.LightGray,
-		)
-	}
-
-	for i := range 23 * config.SquareSize {
-		rl.DrawLineV(
-			rl.NewVector2(0, float32(config.SquareSize*i)),
-			rl.NewVector2(float32(23*config.SquareSize), float32(config.SquareSize*i)),
-			rl.LightGray,
-		)
-	}
 }
 
 func (a *Animation) Finished() bool {
