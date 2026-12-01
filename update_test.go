@@ -372,3 +372,25 @@ func TestPauseKeyDoesNothingOnceTheGameHasEnded(t *testing.T) {
 		}
 	}
 }
+
+func TestHelpIsRequestedByTypingAQuestionMark(t *testing.T) {
+	tests := []struct {
+		name  string
+		chars []int32
+		want  bool
+	}{
+		{"nothing typed", nil, false},
+		{"question mark", []int32{'?'}, true},
+		{"question mark after other keys", []int32{'w', 'a', '?'}, true},
+		{"slash", []int32{'/'}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			in := &fakeInput{chars: tt.chars}
+
+			if got := helpRequested(in); got != tt.want {
+				t.Errorf("helpRequested = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

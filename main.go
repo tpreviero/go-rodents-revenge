@@ -14,7 +14,7 @@ func main() {
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.RayWhite)
 
-		if rl.IsKeyDown(rl.KeyRightShift) && rl.IsKeyPressed(rl.KeySlash) {
+		if helpRequested(game.platform.Input) {
 			ui.showHelp = !ui.showHelp
 		}
 
@@ -23,6 +23,15 @@ func main() {
 
 		rl.EndDrawing()
 	}
+}
+
+func helpRequested(in Input) bool {
+	for c := in.CharPressed(); c != 0; c = in.CharPressed() {
+		if c == '?' {
+			return true
+		}
+	}
+	return false
 }
 
 func (g *Game) Update() {

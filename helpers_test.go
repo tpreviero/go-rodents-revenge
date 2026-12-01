@@ -93,7 +93,19 @@ func (c *fakeClock) Now() time.Time { return c.now }
 
 func (c *fakeClock) Advance(d time.Duration) { c.now = c.now.Add(d) }
 
-type fakeInput struct{ pressed, down map[int32]bool }
+type fakeInput struct {
+	pressed, down map[int32]bool
+	chars         []int32
+}
+
+func (f *fakeInput) CharPressed() int32 {
+	if len(f.chars) == 0 {
+		return 0
+	}
+	c := f.chars[0]
+	f.chars = f.chars[1:]
+	return c
+}
 
 func (f *fakeInput) IsKeyPressed(key int32) bool { return f.pressed[key] }
 
