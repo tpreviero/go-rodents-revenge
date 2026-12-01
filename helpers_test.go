@@ -1,8 +1,10 @@
 package main
 
 import (
+	"math/rand/v2"
 	"strings"
 	"testing"
+	"time"
 )
 
 var glyphToObject = map[rune]Object{
@@ -77,8 +79,56 @@ func assertBoard(t testing.TB, b *Board, want ...string) {
 	}
 }
 
+type seededRandom struct{ r *rand.Rand }
+
+func newSeededRandom(seed uint64) seededRandom {
+	return seededRandom{rand.New(rand.NewPCG(seed, seed))}
+}
+
+func (s seededRandom) Between(min, max int) int { return min + s.r.IntN(max-min+1) }
+
+type fakeClock struct{ now time.Time }
+
+func (c *fakeClock) Now() time.Time { return c.now }
+
+func (c *fakeClock) Advance(d time.Duration) { c.now = c.now.Add(d) }
+
+type fakeInput struct{ pressed, down map[int32]bool }
+
+func (f *fakeInput) IsKeyPressed(key int32) bool { return f.pressed[key] }
+
+func (f *fakeInput) IsKeyDown(key int32) bool { return f.down[key] || f.pressed[key] }
+
+func (f *fakeInput) hold(keys ...int32) { f.down = keySet(keys) }
+
+func (f *fakeInput) press(keys ...int32) { f.pressed = keySet(keys) }
+
+func keySet(keys []int32) map[int32]bool {
+	m := make(map[int32]bool, len(keys))
+	for _, k := range keys {
+		m[k] = true
+	}
+	return m
+}
+
+func fakePlatform(seed uint64) Platform {
+	return Platform{
+		Input:  &fakeInput{},
+		Random: newSeededRandom(seed),
+		Clock:  &fakeClock{now: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)},
+	}
+}
+
+func inputOf(g *Game) *fakeInput { return g.platform.Input.(*fakeInput) }
+
+func clockOf(g *Game) *fakeClock { return g.platform.Clock.(*fakeClock) }
+
 func gameWith(b *Board) *Game {
-	return &Game{Board: b, GameState: Playing, GameType: SinglePlayer, RemainingLives: 2}
+	return &Game{Board: b, GameState: Playing, GameType: SinglePlayer, RemainingLives: 2, platform: fakePlatform(1)}
+}
+
+func newTestBoard(mode GameType, level BoardCustomization, seed uint64) *Board {
+	return NewBoard(mode, level, newSeededRandom(seed), time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))
 }
 
 func find(b *Board, objs ...Object) []Position {
@@ -106,7 +156,7 @@ func stepsBetween(a, b Position) int {
 	return max(dr, dc)
 }
 
-func emptyLevel(*Position) Object { return Empty }
+func emptyLevel(*Position, Random) Object { return Empty }
 
 func TestBoardDSLRoundTrip(t *testing.T) {
 	rows := []string{

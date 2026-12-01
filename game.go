@@ -1,7 +1,6 @@
 package main
 
 import (
-	rl "github.com/gen2brain/raylib-go/raylib"
 	"math"
 	"time"
 )
@@ -71,7 +70,7 @@ func (gs GameSpeed) String() string {
 	return [...]string{"Snail", "Slow", "Medium", "Fast", "Blazing"}[gs]
 }
 
-type BoardCustomization func(position *Position) Object
+type BoardCustomization func(position *Position, random Random) Object
 
 func (b *Board) at(p *Position) Object {
 	return b.Objects[p.Row][p.Column]
@@ -109,6 +108,7 @@ type Game struct {
 	RemainingLives int
 	CurrentLevel   int
 	GameSpeed      GameSpeed
+	platform       Platform
 }
 
 func (g *Game) PreviousLevel() {
@@ -116,7 +116,7 @@ func (g *Game) PreviousLevel() {
 		g.CurrentLevel--
 		customization := levelsToCustomization[g.CurrentLevel]
 		g.GameState = Playing
-		g.Board = NewBoard(g.GameType, customization)
+		g.Board = NewBoard(g.GameType, customization, g.platform.Random, g.platform.Clock.Now())
 	}
 }
 
@@ -127,34 +127,35 @@ func (g *Game) NextLevel() {
 		g.GameState = Win
 		return
 	}
-	g.Board = NewBoard(g.GameType, customization)
+	g.Board = NewBoard(g.GameType, customization, g.platform.Random, g.platform.Clock.Now())
 }
 
 func (g *Game) catUpdateInterval() time.Duration {
 	return config.CatUpdateIntervals[g.GameSpeed]
 }
 
-func NewGame(gameType GameType) *Game {
+func NewGame(gameType GameType, platform Platform) *Game {
 	return &Game{
-		Board:          NewBoard(gameType, levelsToCustomization[0]),
+		Board:          NewBoard(gameType, levelsToCustomization[0], platform.Random, platform.Clock.Now()),
 		GameState:      Playing,
 		GameType:       gameType,
 		Points:         0,
 		RemainingLives: 2,
 		CurrentLevel:   0,
 		GameSpeed:      Slow,
+		platform:       platform,
 	}
 }
 
 var levelsToCustomization = map[int]BoardCustomization{
-	0: func(position *Position) Object {
+	0: func(position *Position, random Random) Object {
 		if position.Row >= 4 && position.Row <= 18 && position.Column >= 4 && position.Column <= 18 {
 			return Obstacle
 		}
 		return Empty
 	},
-	1: func(position *Position) Object {
-		if rl.GetRandomValue(0, 100) < 5 {
+	1: func(position *Position, random Random) Object {
+		if random.Between(0, 100) < 5 {
 			return Wall
 		}
 		if position.Row >= 4 && position.Row <= 18 && position.Column >= 4 && position.Column <= 18 {
@@ -162,18 +163,18 @@ var levelsToCustomization = map[int]BoardCustomization{
 		}
 		return Empty
 	},
-	2: func(position *Position) Object {
-		if rl.GetRandomValue(0, 100) < 5 {
+	2: func(position *Position, random Random) Object {
+		if random.Between(0, 100) < 5 {
 			return Wall
 		}
-		if rl.GetRandomValue(0, 100) < 45 {
+		if random.Between(0, 100) < 45 {
 			return Obstacle
 		}
 		return Empty
 	},
-	3: func(position *Position) Object {
+	3: func(position *Position, random Random) Object {
 		if position.Row > 1 && position.Row < 21 && position.Column > 1 && position.Column < 21 {
-			if rl.GetRandomValue(0, 100) < 2 {
+			if random.Between(0, 100) < 2 {
 				return SinkHole
 			}
 			if (position.Row%2 == 1 && position.Column%2 == 0) || (position.Row%2 == 0 && position.Column%2 == 1) {
@@ -182,49 +183,49 @@ var levelsToCustomization = map[int]BoardCustomization{
 		}
 		return Empty
 	},
-	4: func(position *Position) Object {
-		if rl.GetRandomValue(0, 100) < 5 {
+	4: func(position *Position, random Random) Object {
+		if random.Between(0, 100) < 5 {
 			return Wall
 		}
-		if rl.GetRandomValue(0, 100) < 5 {
+		if random.Between(0, 100) < 5 {
 			return SinkHole
 		}
-		if rl.GetRandomValue(0, 100) < 45 {
+		if random.Between(0, 100) < 45 {
 			return Obstacle
 		}
 		return Empty
 	},
-	5: func(position *Position) Object {
+	5: func(position *Position, random Random) Object {
 		if position.Row > 3 && position.Row < 19 && position.Column > 3 && position.Column < 19 {
 			if (position.Row%2 == 1 && position.Column%2 == 0) || (position.Row%2 == 0 && position.Column%2 == 1) {
 				return Wall
 			}
 		}
-		if rl.GetRandomValue(0, 100) < 5 {
+		if random.Between(0, 100) < 5 {
 			return SinkHole
 		}
-		if rl.GetRandomValue(0, 100) < 25 {
+		if random.Between(0, 100) < 25 {
 			return Obstacle
 		}
 		return Empty
 	},
-	6: func(position *Position) Object {
-		if rl.GetRandomValue(0, 100) < 5 {
+	6: func(position *Position, random Random) Object {
+		if random.Between(0, 100) < 5 {
 			return SinkHole
 		}
 		if position.Row >= 4 && position.Row <= 18 && position.Column >= 4 && position.Column <= 18 {
 			return Obstacle
 		}
-		if rl.GetRandomValue(0, 100) == 0 {
+		if random.Between(0, 100) == 0 {
 			return Trap
 		}
 		return Empty
 	},
 }
 
-func NewBoard(gameType GameType, customization BoardCustomization) *Board {
+func NewBoard(gameType GameType, customization BoardCustomization, random Random, now time.Time) *Board {
 	board := &Board{
-		LastCatUpdate:  time.Now(),
+		LastCatUpdate:  now,
 		RemainingWaves: 4,
 		rodentDeath:    make([]*Position, 0),
 	}
@@ -243,7 +244,7 @@ func NewBoard(gameType GameType, customization BoardCustomization) *Board {
 			} else if gameType == Cooperative && i == 11 && j == 12 {
 				board.Objects[i][j] = AnotherRodent
 			} else {
-				board.Objects[i][j] = customization(&Position{Row: i, Column: j})
+				board.Objects[i][j] = customization(&Position{Row: i, Column: j}, random)
 			}
 		}
 	}
