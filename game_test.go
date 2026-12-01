@@ -224,14 +224,31 @@ func TestPreviousLevelAfterWinReturnsToTheLastLevel(t *testing.T) {
 	}
 }
 
-func TestKnownBug_PreviousLevelAfterSkippingPastTheEnd(t *testing.T) {
-	t.Skip("known bug: skipping two levels past the last one and then going back loads a missing level and panics (game.go:119)")
+func TestNextLevelAfterAWinDoesNothing(t *testing.T) {
+	g := NewGame(SinglePlayer, fakePlatform(1))
+	g.CurrentLevel = len(levelsToCustomization) - 1
+	g.NextLevel()
+	won := g.Board
 
+	g.NextLevel()
+	g.NextLevel()
+
+	if g.CurrentLevel != len(levelsToCustomization) || g.GameState != Win || g.Board != won {
+		t.Errorf("level %d state %d board replaced %v, want to stay on the win", g.CurrentLevel, g.GameState, g.Board != won)
+	}
+}
+
+func TestPreviousLevelAfterSkippingPastTheEnd(t *testing.T) {
 	g := NewGame(SinglePlayer, fakePlatform(1))
 	g.CurrentLevel = len(levelsToCustomization) - 1
 	g.NextLevel()
 	g.NextLevel()
+
 	g.PreviousLevel()
+
+	if g.CurrentLevel != len(levelsToCustomization)-1 || g.GameState != Playing {
+		t.Errorf("level %d state %d, want the last level, playing", g.CurrentLevel, g.GameState)
+	}
 }
 
 func TestCatUpdateIntervals(t *testing.T) {
