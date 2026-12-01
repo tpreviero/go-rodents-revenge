@@ -112,20 +112,45 @@ func TestSwitchingToCooperativeAddsTheOtherRodentForFree(t *testing.T) {
 	}
 }
 
-func TestSwitchingToSinglePlayerRemovesTheOtherRodent(t *testing.T) {
+func TestSwitchingToSinglePlayer(t *testing.T) {
+	tests := []struct {
+		name  string
+		setup func(g *Game)
+	}{
+		{"removes the other rodent", func(*Game) {}},
+		{"after the other rodent died", func(g *Game) { g.Board.set(&find(g.Board, AnotherRodent)[0], Empty) }},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			g := openGame(Cooperative)
+			g.GameType = Cooperative
+			tt.setup(g)
+
+			pressWithShift(g, rl.KeyM)
+
+			if g.GameType != SinglePlayer {
+				t.Errorf("GameType = %d, want SinglePlayer", g.GameType)
+			}
+			if n := len(find(g.Board, AnotherRodent)); n != 0 {
+				t.Errorf("found %d other rodents, want 0", n)
+			}
+			if g.RemainingLives != 2 {
+				t.Errorf("RemainingLives = %d, want 2", g.RemainingLives)
+			}
+		})
+	}
+}
+
+func TestSwitchingToSinglePlayerLeavesTheSinkHoleTheOtherRodentWasIn(t *testing.T) {
 	g := openGame(Cooperative)
 	g.GameType = Cooperative
+	at := find(g.Board, AnotherRodent)[0]
+	g.Board.set(&at, AnotherRodentSinkHole)
 
 	pressWithShift(g, rl.KeyM)
 
-	if g.GameType != SinglePlayer {
-		t.Errorf("GameType = %d, want SinglePlayer", g.GameType)
-	}
-	if n := len(find(g.Board, AnotherRodent)); n != 0 {
-		t.Errorf("found %d other rodents, want 0", n)
-	}
-	if g.RemainingLives != 2 {
-		t.Errorf("RemainingLives = %d, want 2", g.RemainingLives)
+	if got := g.Board.at(&at); got != SinkHole {
+		t.Errorf("cell = %d, want SinkHole", got)
 	}
 }
 
@@ -319,15 +344,6 @@ func TestSecondRodentKeysDoNothingInSinglePlayer(t *testing.T) {
 			t.Errorf("key %d changed the board in single player", key)
 		}
 	}
-}
-
-func TestKnownBug_SwitchingToSinglePlayerAfterTheOtherRodentDied(t *testing.T) {
-	t.Skip("known bug: Right Shift + M in cooperative after the other rodent was eaten clears a nil position and panics (main.go:65)")
-
-	g := openGame(Cooperative)
-	g.GameType = Cooperative
-	g.Board.set(&find(g.Board, AnotherRodent)[0], Empty)
-	pressWithShift(g, rl.KeyM)
 }
 
 func TestKnownBug_PauseKeyAfterTheGameHasEnded(t *testing.T) {
