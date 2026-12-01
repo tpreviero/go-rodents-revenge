@@ -324,9 +324,7 @@ func TestKnownBug_SwitchingToSinglePlayerAfterTheOtherRodentDied(t *testing.T) {
 	pressWithShift(g, rl.KeyM)
 }
 
-func TestKnownBug_PauseKeyAfterTheGameHasEnded(t *testing.T) {
-	t.Skip("known bug: P pauses and then resumes a game that is over or won")
-
+func TestPauseKeyDoesNothingOnceTheGameHasEnded(t *testing.T) {
 	for _, state := range []GameState{GameOver, Win} {
 		g := openGame(SinglePlayer)
 		g.GameState = state

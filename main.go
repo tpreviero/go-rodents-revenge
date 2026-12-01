@@ -27,9 +27,10 @@ func main() {
 
 func (g *Game) Update() {
 	if g.platform.Input.IsKeyPressed(rl.KeyP) {
-		if g.GameState == Pause {
+		switch g.GameState {
+		case Pause:
 			g.GameState = Playing
-		} else {
+		case Playing:
 			g.GameState = Pause
 		}
 	}
