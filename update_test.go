@@ -249,6 +249,20 @@ func TestLevelIsClearedWhenNoCatsOrWavesAreLeft(t *testing.T) {
 	}
 }
 
+func TestClearingTheLastLevelStaysOnTheWinAcrossFrames(t *testing.T) {
+	g := openGame(SinglePlayer)
+	g.CurrentLevel = len(levelsToCustomization) - 1
+	g.Board.RemainingWaves = 0
+
+	press(g)
+	press(g)
+	press(g)
+
+	if g.CurrentLevel != len(levelsToCustomization) || g.GameState != Win {
+		t.Errorf("level %d state %d, want to stay on the win", g.CurrentLevel, g.GameState)
+	}
+}
+
 func TestLevelIsNotClearedWhileWavesAreLeft(t *testing.T) {
 	g := openGame(SinglePlayer)
 	g.Board.RemainingWaves = 1

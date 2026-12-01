@@ -121,6 +121,9 @@ func (g *Game) PreviousLevel() {
 }
 
 func (g *Game) NextLevel() {
+	if g.CurrentLevel >= len(levelsToCustomization) {
+		return
+	}
 	g.CurrentLevel++
 	customization := levelsToCustomization[g.CurrentLevel]
 	if customization == nil {
