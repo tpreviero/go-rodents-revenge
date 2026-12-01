@@ -191,6 +191,26 @@ func TestCatCatchesARodentWhenBothRodentsAreReachable(t *testing.T) {
 	}
 }
 
+func TestCatWithoutPathHeadsForTheNearerRodentInCooperative(t *testing.T) {
+	tests := []struct {
+		name        string
+		board, want string
+	}{
+		{"the other rodent is nearer", "#A...O.C.O.....R#", "#A...OC..O.....R#"},
+		{"the rodent is nearer", "#A.....O.C.O..R.#", "#A.....O..CO..R.#"},
+		{"a tie goes to the rodent", "#A....O.C.O..R..#", "#A....O..CO..R..#"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := boardFrom(t, "#################", tt.board, "#################")
+
+			b.moveCat(&find(b, Cat)[0])
+
+			assertBoard(t, b, "#################", tt.want, "#################")
+		})
+	}
+}
+
 func TestCatChasesTheOnlyReachableRodentInCooperative(t *testing.T) {
 	b := boardFrom(t,
 		"#########",
