@@ -88,7 +88,7 @@ func (g *Game) Update() {
 		}
 
 		g.RemainingLives--
-		g.respawnRodent()
+		g.respawn(Rodent)
 	}
 
 	anotherRodent := g.Board.findAnotherRodent()
@@ -100,7 +100,7 @@ func (g *Game) Update() {
 		}
 
 		g.RemainingLives--
-		g.respawnAnotherRodent()
+		g.respawn(AnotherRodent)
 	}
 
 	if len(g.Board.findAllCats()) == 0 && g.Board.RemainingWaves == 0 {
