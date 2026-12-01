@@ -53,14 +53,8 @@ func (b *Board) moveCat(cat *Position) {
 	rodent := b.findRodent()
 	anotherRodent := b.findAnotherRodent()
 
-	var bestPositionRodent *Position
-	if rodent != nil {
-		bestPositionRodent = b.aStarPathfinding(cat, rodent)
-	}
-	var bestPositionAnotherRodent *Position
-	if anotherRodent != nil {
-		bestPositionAnotherRodent = b.aStarPathfinding(cat, anotherRodent)
-	}
+	bestPositionRodent := b.aStarPathfinding(cat, rodent)
+	bestPositionAnotherRodent := b.aStarPathfinding(cat, anotherRodent)
 
 	if bestPositionRodent != nil && bestPositionAnotherRodent == nil {
 		// only a path to the rodent
@@ -137,6 +131,9 @@ func (b *Board) getPossibleMoves(cat *Position) []*Move {
 }
 
 func (b *Board) aStarPathfinding(cat, rodent *Position) *Position {
+	if rodent == nil {
+		return nil
+	}
 	type node struct {
 		pos     Position
 		g, h, f int
